@@ -4,8 +4,8 @@ import pymysql
 app = Flask(__name__)
 
 db_config = {
-    'host':'database-1.c1g4gawc6tow.ap-south-1.rds.amazonaws.com',
-    'user':'admin',
+        'host':'database-1.c1g4gawc6tow.ap-south-1.rds.amazonaws.com',
+        'user':'admin',
     'password':'12345678',
     'database':'student',
     'port':3306,
@@ -21,7 +21,7 @@ def connection_db():
         print(e)
         return None
 
-@app.route("/table_create",methods=["POST"])
+@app.route("/table_create",methods=["GET","POST"])
 def table_creation():
     
     connection = connection_db()
@@ -53,6 +53,43 @@ def table_creation():
         if connection:
             connection.close()
 
+@app.route("/add_user",methods=["POST"])
+def add_user():
+    connection = connection_db()
+
+    if not connection:
+        return jsonify({
+            'status':'error',
+            'message':'DB connection failed'
+        })
+
+    try:
+        data = request.get_json()
+        user_id = data['id']
+        name = data['name']
+
+        with connection.cursor() as cursor:
+            query = """INSERT INTO user(id,name)
+            VALUES(%s,%s)
+            """
+
+            cursor.execute(query,(user_id,name))
+            connection.commit()
+
+        return jsonify({
+            'status':'success',
+            'message':'User added successfully'
+            })
+
+    except Exception as e:
+        return jsonify({
+            'status' : 'error',
+            'message' : str(e)
+            })
+    finally:
+        if connection:
+            connection.close()
+
 
 @app.route("/users",methods=['GET'])
 def get_users():
@@ -78,4 +115,4 @@ def get_users():
             connection.close()
             
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host= '0.0.0.0' , port = 5000 ,debug=True)
