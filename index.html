@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flask User App</title>
+
+    <style>
+
+        body{
+            font-family: Arial;
+            background:#f4f4f4;
+            margin:40px;
+        }
+
+        .container{
+            background:white;
+            padding:20px;
+            width:500px;
+            border-radius:10px;
+        }
+
+        input{
+            width:95%;
+            padding:10px;
+            margin-top:10px;
+        }
+
+        button{
+            padding:10px;
+            margin-top:15px;
+            cursor:pointer;
+        }
+
+        table{
+            width:100%;
+            border-collapse: collapse;
+            margin-top:20px;
+        }
+
+        table,th,td{
+            border:1px solid black;
+        }
+
+        th,td{
+            padding:10px;
+            text-align:left;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Add User</h2>
+
+    <input type="number" id="id" placeholder="Enter ID">
+
+    <input type="text" id="name" placeholder="Enter Name">
+
+    <button onclick="addUser()">Add User</button>
+
+    <h2>User List</h2>
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+            </tr>
+        </thead>
+
+        <tbody id="userTable">
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<script>
+
+const BACKEND_URL = "http://BACKEND-EC2-IP:5000";
+
+
+async function addUser(){
+
+    const id = document.getElementById("id").value;
+
+    const name = document.getElementById("name").value;
+
+    const response = await fetch(`${BACKEND_URL}/add_user`,{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            id:id,
+            name:name
+        })
+
+    });
+
+    const data = await response.json();
+
+    alert(data.message);
+
+    loadUsers();
+
+}
+
+
+async function loadUsers(){
+
+    const response = await fetch(`${BACKEND_URL}/users`);
+
+    const data = await response.json();
+
+    let rows = "";
+
+    data.data.forEach(user => {
+
+        rows += `
+        <tr>
+            <td>${user.id}</td>
+            <td>${user.name}</td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("userTable").innerHTML = rows;
+
+}
+
+
+loadUsers();
+
+</script>
+
+</body>
+</html>
